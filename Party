@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Party Countdown</title>
+<style>
+body{
+font-family: Arial, sans-serif;
+margin:0;
+height:100vh;
+overflow:hidden;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+background: linear-gradient(270deg,#ff00cc,#3333ff,#00ffee);
+background-size:600% 600%;
+animation:bgMove 10s infinite alternate;
+color:white;
+text-align:center;
+}@keyframes bgMove{ 0%{background-position:0% 50%} 100%{background-position:100% 50%} }
+
+h1{ font-size:3rem; margin-bottom:10px; }
+
+#countdown{ font-size:2.5rem; background:rgba(0,0,0,0.4); padding:20px 40px; border-radius:20px; margin-bottom:30px; }
+
+.qr{ background:rgba(0,0,0,0.35); padding:20px; border-radius:20px; margin-bottom:25px; }
+
+.qr img{ width:180px; height:180px; }
+
+.spotify{ margin-top:10px; border-radius:12px; overflow:hidden; }
+
+canvas{ position:fixed; top:0; left:0; pointer-events:none; }
+
+footer{ position:absolute; bottom:10px; font-size:0.9rem; opacity:0.8; } </style>
+
+</head>
+<body><canvas id="fireworks"></canvas>
+
+<h1>🎉 PARTY COUNTDOWN 🎉</h1><div id="countdown">Loading...</div><div class="qr">
+<p>📱 Einladung öffnen:</p>
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://deine-partyseite.de" alt="QR Code">
+<p>https://deine-partyseite.de</p>
+</div><div class="spotify">
+<iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DX0BcQWzuB7ZO" width="300" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div><footer>
+Scanne den QR-Code für die Party 🚀
+</footer><script>
+
+// PARTY DATUM HIER ÄNDERN
+const partyDate = new Date("2026-07-01T20:00:00").getTime();
+
+const countdown = document.getElementById("countdown");
+let fireworksStarted = false;
+
+setInterval(() => {
+
+const now = new Date().getTime();
+const distance = partyDate - now;
+
+const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+countdown.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+
+if(distance < 0){
+countdown.innerHTML = "🎉 DIE PARTY STARTET JETZT! 🎉";
+
+if(!fireworksStarted){
+startFireworks();
+fireworksStarted = true;
+}
+}
+
+},1000);
+
+// FIREWORKS
+
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+function startFireworks(){
+setInterval(()=>{
+createExplosion(Math.random()*canvas.width,Math.random()*canvas.height/2);
+},600);
+
+animate();
+}
+
+function createExplosion(x,y){
+for(let i=0;i<60;i++){
+particles.push({
+x:x,
+y:y,
+angle:Math.random()*Math.PI*2,
+speed:Math.random()*5+2,
+life:100
+});
+}
+}
+
+function animate(){
+requestAnimationFrame(animate);
+ctx.fillStyle="rgba(0,0,0,0.2)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+particles.forEach((p,i)=>{
+p.x+=Math.cos(p.angle)*p.speed;
+p.y+=Math.sin(p.angle)*p.speed;
+p.life--;
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,3,0,Math.PI*2);
+ctx.fillStyle=`hsl(${Math.random()*360},100%,60%)`;
+ctx.fill();
+
+if(p.life<=0) particles.splice(i,1);
+});
+}
+
+</script></body>
+</html>
